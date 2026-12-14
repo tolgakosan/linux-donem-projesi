@@ -90,6 +90,29 @@ tui_menu(){
     done
 }
 
+gui_menu(){
+    while true
+    do
+        SECIM=$(zenity --list --title="Yedekleme Aracı" --text="Bir işlem seçin:" --column="İşlem" "Yedek al" "Rapor" "Çıkış")
+        if [ $? -ne 0 ]
+        then
+            break
+        fi
+        case "$SECIM" in
+            "Yedek al")
+                yedek_al
+                eski_yedekleri_sil
+                zenity --info --text="Yedek alındı."
+                ;;
+            "Rapor")
+                rapor | zenity --text-info --title="Rapor" --width=600 --height=400
+                ;;
+            "Çıkış")
+                break
+                ;;
+        esac
+    done
+}
 
 
 case "$1" in
@@ -107,6 +130,7 @@ case "$1" in
         echo "  --yardim       bu yardım metnini gösterir"
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         echo "  --tui          metin menüsünü açar"
+        echo "  --gui          pencereli menüyü açar"
         ;;
      --rapor)
 	rapor
@@ -114,6 +138,9 @@ case "$1" in
      --tui)
 	tui_menu
 	;;
+     --gui)
+        gui_menu
+        ;;
      *)
         echo "Kullanım: ./yedekle.sh [seçenek]"
         echo "  --yedekle      yedek alır ve eski yedekleri siler"
@@ -121,5 +148,6 @@ case "$1" in
         echo "  --yardim       bu yardım metnini gösterir"
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         echo "  --tui          metin menüsünü açar"
+        echo "  --gui          pencereli menüyü açar"
         ;;
 esac
