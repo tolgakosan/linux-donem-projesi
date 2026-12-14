@@ -48,6 +48,25 @@ geri_yukle(){
    log_yaz "Geri yüklendi: $SECILEN"
 }
 
+rapor(){
+
+YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
+echo "Yedek raporu"
+
+for ((i=0; i<${#YEDEKLER[@]}; i++))
+do
+   du -h "${YEDEKLER[$i]}"
+
+done
+
+echo "Toplam yedek sayısı: ${#YEDEKLER[@]}"
+
+df -h "$YEDEKLER_DIZIN"
+
+log_yaz "Rapor alındı"
+
+}
+
 
 case "$1" in
      --yedekle)
@@ -62,11 +81,16 @@ case "$1" in
         echo "  --yedekle      yedek alır ve eski yedekleri siler"
         echo "  --geri-yukle   seçilen yedeği geri yükler"
         echo "  --yardim       bu yardım metnini gösterir"
+	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         ;;
+     --rapor)
+	rapor
+	;;
      *)
         echo "Kullanım: ./yedekle.sh [seçenek]"
         echo "  --yedekle      yedek alır ve eski yedekleri siler"
         echo "  --geri-yukle   seçilen yedeği geri yükler"
         echo "  --yardim       bu yardım metnini gösterir"
+	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         ;;
 esac
