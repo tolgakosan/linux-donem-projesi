@@ -67,6 +67,30 @@ log_yaz "Rapor alındı"
 
 }
 
+tui_menu(){
+    while true
+    do
+        whiptail --title "Yedekleme Aracı" --menu "Bir işlem seçin:" 15 50 4 \
+            "1" "Yedek al" \
+            "2" "Geri yükle" \
+            "3" "Rapor" \
+            "4" "Çıkış" 2> "$GECICI_DOSYA"
+        if [ $? -ne 0 ]
+        then
+            break
+        fi
+        SECIM=$(cat "$GECICI_DOSYA")
+        case "$SECIM" in
+            1) yedek_al; eski_yedekleri_sil ;;
+            2) geri_yukle ;;
+            3) rapor ;;
+            4) break ;;
+        esac
+        read -p "Devam etmek için Enter'a basın "
+    done
+}
+
+
 
 case "$1" in
      --yedekle)
@@ -82,9 +106,13 @@ case "$1" in
         echo "  --geri-yukle   seçilen yedeği geri yükler"
         echo "  --yardim       bu yardım metnini gösterir"
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
+        echo "  --tui          metin menüsünü açar"
         ;;
      --rapor)
 	rapor
+	;;
+     --tui)
+	tui_menu
 	;;
      *)
         echo "Kullanım: ./yedekle.sh [seçenek]"
@@ -92,5 +120,6 @@ case "$1" in
         echo "  --geri-yukle   seçilen yedeği geri yükler"
         echo "  --yardim       bu yardım metnini gösterir"
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
+        echo "  --tui          metin menüsünü açar"
         ;;
 esac
