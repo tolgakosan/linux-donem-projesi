@@ -1,21 +1,20 @@
 #!/bin/bash
 #Yazar: Tolga Koşan
 #Amaç: Seçilen dizinlerin yedeğini alır, geri yükler ve rapor verir.
-echo "Kod çalışıyor.."
+
 source yedekle.conf
 
 log_yaz(){
   echo "$(date '+%F %T') - $1" >> "$LOG_DOSYASI"
 }
 
-log_yaz "Yedekleme aracı çalıştı"
 
 yedek_al(){
    tar -czf "$YEDEKLER_DIZIN/yedek_$(date +%F).tar.gz" "$KAYNAK_DIZIN"
    log_yaz "Yedek alındı.."
 }
 
-yedek_al
+
 
 eski_yedekleri_sil(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
@@ -28,7 +27,7 @@ eski_yedekleri_sil(){
     done
 }
 
-eski_yedekleri_sil
+
 
 geri_yukle(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
@@ -49,10 +48,25 @@ geri_yukle(){
    log_yaz "Geri yüklendi: $SECILEN"
 }
 
-geri_yukle
 
-
-echo "Yedeklenecek dizin: $KAYNAK_DIZIN"
-echo "Yedeklerin yazılacağı dizin: $YEDEKLER_DIZIN"
-
-
+case "$1" in
+     --yedekle)
+        yedek_al
+	eski_yedekleri_sil
+	;;
+     --geri-yukle)
+        geri_yukle
+	;;
+     --yardim)
+        echo "Kullanım: ./yedekle.sh [seçenek]"
+        echo "  --yedekle      yedek alır ve eski yedekleri siler"
+        echo "  --geri-yukle   seçilen yedeği geri yükler"
+        echo "  --yardim       bu yardım metnini gösterir"
+        ;;
+     *)
+        echo "Kullanım: ./yedekle.sh [seçenek]"
+        echo "  --yedekle      yedek alır ve eski yedekleri siler"
+        echo "  --geri-yukle   seçilen yedeği geri yükler"
+        echo "  --yardim       bu yardım metnini gösterir"
+        ;;
+esac
