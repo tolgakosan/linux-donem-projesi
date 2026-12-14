@@ -30,6 +30,26 @@ eski_yedekleri_sil(){
 
 eski_yedekleri_sil
 
+geri_yukle(){
+    YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
+    echo "Geri yüklenecek yedeği seçin:"
+    for ((i=0; i<${#YEDEKLER[@]}; i++))
+    do
+       echo "$((i+1))) ${YEDEKLER[$i]}"
+    done
+
+    read -p "Numara: " SECIM
+
+    echo "Seçtiğiniz dosya: ${YEDEKLER[$((SECIM-1))]}"
+    
+
+   SECILEN="${YEDEKLER[$((SECIM-1))]}"
+   mkdir -p "$GERI_YUKLEME_DIZIN"
+   tar -xzf "$SECILEN" -C "$GERI_YUKLEME_DIZIN"
+   log_yaz "Geri yüklendi: $SECILEN"
+}
+
+geri_yukle
 
 
 echo "Yedeklenecek dizin: $KAYNAK_DIZIN"
