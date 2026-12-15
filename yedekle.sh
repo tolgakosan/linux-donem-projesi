@@ -126,6 +126,19 @@ gui_menu(){
     done
 }
 
+cron_ekle(){
+    BETIK="$(realpath "$0")"
+    SATIR="$CRON_ZAMAN $BETIK --rapor >> $CRON_LOG 2>&1"
+    (crontab -l 2>/dev/null | grep -v "$BETIK --rapor"; echo "$SATIR") | crontab -
+    log_yaz "Cron görevi eklendi: $SATIR"
+}
+
+cron_kaldir(){
+    BETIK="$(realpath "$0")"
+    crontab -l 2>/dev/null | grep -v "$BETIK --rapor" | crontab -
+    log_yaz "Cron görevi kaldırıldı"
+}
+
 
 case "$1" in
      --yedekle)
@@ -143,6 +156,8 @@ case "$1" in
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         echo "  --tui          metin menüsünü açar"
         echo "  --gui          pencereli menüyü açar"
+        echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
+        echo "  --cron-kaldir  bu cron görevini kaldırır"
         ;;
      --rapor)
 	rapor
@@ -153,6 +168,12 @@ case "$1" in
      --gui)
         gui_menu
         ;;
+     --cron-ekle)
+        cron_ekle
+        ;;
+     --cron-kaldir)
+        cron_kaldir
+        ;;
      *)
         echo "Kullanım: ./yedekle.sh [seçenek]"
         echo "  --yedekle      yedek alır ve eski yedekleri siler"
@@ -161,5 +182,7 @@ case "$1" in
 	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
         echo "  --tui          metin menüsünü açar"
         echo "  --gui          pencereli menüyü açar"
+	echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
+        echo "  --cron-kaldir  bu cron görevini kaldırır"
         ;;
 esac
