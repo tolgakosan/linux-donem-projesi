@@ -40,13 +40,16 @@ geri_yukle(){
     read -p "Numara: " SECIM
 
     echo "Seçtiğiniz dosya: ${YEDEKLER[$((SECIM-1))]}"
-    
-
-   SECILEN="${YEDEKLER[$((SECIM-1))]}"
-   mkdir -p "$GERI_YUKLEME_DIZIN"
-   tar -xzf "$SECILEN" -C "$GERI_YUKLEME_DIZIN"
-   log_yaz "Geri yüklendi: $SECILEN"
+    geri_yukle_dosya "${YEDEKLER[$((SECIM-1))]}"
 }
+
+geri_yukle_dosya(){
+    SECILEN="$1"
+    mkdir -p "$GERI_YUKLEME_DIZIN"
+    tar -xzf "$SECILEN" -C "$GERI_YUKLEME_DIZIN"
+    log_yaz "Geri yüklendi: $SECILEN"
+}
+
 
 rapor(){
 
