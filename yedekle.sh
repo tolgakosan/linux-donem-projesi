@@ -96,7 +96,7 @@ tui_menu(){
 gui_menu(){
     while true
     do
-        SECIM=$(zenity --list --title="Yedekleme Aracı" --text="Bir işlem seçin:" --column="İşlem" "Yedek al" "Rapor" "Çıkış")
+        SECIM=$(zenity --list --title="Yedekleme Aracı" --text="Bir işlem seçin:" --column="İşlem" "Yedek al" "Rapor" "Geri yükle" "Çıkış")
         if [ $? -ne 0 ]
         then
             break
@@ -106,6 +106,15 @@ gui_menu(){
                 yedek_al
                 eski_yedekleri_sil
                 zenity --info --text="Yedek alındı."
+                ;;
+	    "Geri yükle")
+                YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
+                SECILEN=$(zenity --list --title="Geri yükle" --text="Yedek seçin:" --column="Yedek" "${YEDEKLER[@]}")
+                if [ $? -eq 0 ]
+                then
+                  geri_yukle_dosya "$SECILEN"
+                  zenity --info --text="Yedek geri yüklendi."
+                fi
                 ;;
             "Rapor")
                 rapor | zenity --text-info --title="Rapor" --width=600 --height=400
