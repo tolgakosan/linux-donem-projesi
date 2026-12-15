@@ -2,7 +2,7 @@
 #Yazar: Tolga Koşan
 #Amaç: Seçilen dizinlerin yedeğini alır, geri yükler ve rapor verir.
 
-source yedekle.conf
+source "$(dirname "$(realpath "$0")")/yedekle.conf"
 
 log_yaz(){
   echo "$(date '+%F %T') - $1" >> "$LOG_DOSYASI"
