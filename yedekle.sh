@@ -193,36 +193,47 @@ kullanim(){
     echo "  --cron-kaldir  bu cron görevini kaldırır"
 }
 
+komut_var_mi(){
+    if ! command -v "$1" > /dev/null 2>&1
+    then
+        echo "Hata: $1 kurulu değil. Kurmak için: sudo apt install $1"
+        log_yaz "HATA: $1 kurulu değil"
+        return 1
+    fi
+}
+
+
+
 case "$1" in
-     --yedekle)
-        yedek_al && eski_yedekleri_sil
-	;;
-     --geri-yukle)
+    --yedekle)
+        komut_var_mi tar && yedek_al && eski_yedekleri_sil
+        ;;
+    --geri-yukle)
         geri_yukle
-	;;
-     --icerik)
+        ;;
+    --icerik)
         icerik
         ;;
-     --yardim)
+    --yardim)
         kullanim
         ;;
-     --rapor)
-	rapor
-	;;
-     --tui)
-	tui_menu
-	;;
-     --gui)
-        gui_menu
+    --rapor)
+        rapor
         ;;
-     --cron-ekle)
-        cron_ekle
+    --tui)
+        komut_var_mi whiptail && tui_menu
         ;;
-     --cron-kaldir)
+    --gui)
+        komut_var_mi zenity && gui_menu
+        ;;
+    --cron-ekle)
+        komut_var_mi crontab && cron_ekle
+        ;;
+    --cron-kaldir)
         cron_kaldir
         ;;
-     *)
+    *)
         kullanim
-	exit 1
+        exit 1
         ;;
 esac
