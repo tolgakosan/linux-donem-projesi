@@ -44,18 +44,34 @@ eski_yedekleri_sil(){
 
 
 geri_yukle(){
+    yedek_sec || return 1
+    geri_yukle_dosya "$SECILEN"
+    echo "Yedek şuraya açıldı: $GERI_YUKLEME_DIZIN"
+}
+
+yedek_sec(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
-    echo "Geri yüklenecek yedeği seçin:"
+    if [ ! -e "${YEDEKLER[0]}" ]
+    then
+        echo "Hata: hiç yedek bulunamadı: $YEDEKLER_DIZIN"
+        log_yaz "HATA: hiç yedek bulunamadı"
+        return 1
+    fi
+    echo "Yedeği seçin:"
     for ((i=0; i<${#YEDEKLER[@]}; i++))
     do
-       echo "$((i+1))) ${YEDEKLER[$i]}"
+        echo "$((i+1))) ${YEDEKLER[$i]}"
     done
-
     read -p "Numara: " SECIM
-
-    echo "Seçtiğiniz dosya: ${YEDEKLER[$((SECIM-1))]}"
-    geri_yukle_dosya "${YEDEKLER[$((SECIM-1))]}"
+    if ! echo "$SECIM" | grep -Eq '^[0-9]+$' || [ "$SECIM" -lt 1 ] || [ "$SECIM" -gt "${#YEDEKLER[@]}" ]
+    then
+        echo "Hata: geçersiz numara: $SECIM"
+        log_yaz "HATA: geçersiz numara girildi: $SECIM"
+        return 1
+    fi
+    SECILEN="${YEDEKLER[$((SECIM-1))]}"
 }
+
 
 geri_yukle_dosya(){
     SECILEN="$1"
