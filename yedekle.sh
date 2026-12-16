@@ -151,6 +151,17 @@ cron_kaldir(){
     log_yaz "Cron görevi kaldırıldı"
 }
 
+kullanim(){
+    echo "Kullanım: ./yedekle.sh [seçenek]"
+    echo "  --yedekle      yedek alır ve eski yedekleri siler"
+    echo "  --geri-yukle   seçilen yedeği geri yükler"
+    echo "  --yardim       bu yardım metnini gösterir"
+    echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
+    echo "  --tui          metin menüsünü açar"
+    echo "  --gui          pencereli menüyü açar"
+    echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
+    echo "  --cron-kaldir  bu cron görevini kaldırır"
+}
 
 case "$1" in
      --yedekle)
@@ -160,15 +171,7 @@ case "$1" in
         geri_yukle
 	;;
      --yardim)
-        echo "Kullanım: ./yedekle.sh [seçenek]"
-        echo "  --yedekle      yedek alır ve eski yedekleri siler"
-        echo "  --geri-yukle   seçilen yedeği geri yükler"
-        echo "  --yardim       bu yardım metnini gösterir"
-	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
-        echo "  --tui          metin menüsünü açar"
-        echo "  --gui          pencereli menüyü açar"
-        echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
-        echo "  --cron-kaldir  bu cron görevini kaldırır"
+        kullanim
         ;;
      --rapor)
 	rapor
@@ -186,14 +189,7 @@ case "$1" in
         cron_kaldir
         ;;
      *)
-        echo "Kullanım: ./yedekle.sh [seçenek]"
-        echo "  --yedekle      yedek alır ve eski yedekleri siler"
-        echo "  --geri-yukle   seçilen yedeği geri yükler"
-        echo "  --yardim       bu yardım metnini gösterir"
-	echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
-        echo "  --tui          metin menüsünü açar"
-        echo "  --gui          pencereli menüyü açar"
-	echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
-        echo "  --cron-kaldir  bu cron görevini kaldırır"
+        kullanim
+	exit 1
         ;;
 esac
