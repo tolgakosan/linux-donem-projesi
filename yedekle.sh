@@ -14,6 +14,16 @@ log_yaz(){
   echo "$(date '+%F %T') - $1" >> "$LOG_DOSYASI"
 }
 
+izin_kontrol(){
+    mkdir -p "$YEDEKLER_DIZIN" 2>/dev/null
+    if [ ! -w "$YEDEKLER_DIZIN" ]
+    then
+        echo "Hata: yedek klasörüne yazma izniniz yok: $YEDEKLER_DIZIN"
+        log_yaz "HATA: yedek klasörüne yazma izni yok: $YEDEKLER_DIZIN"
+        return 1
+    fi
+}
+
 
 yedek_al(){
     if [ ! -d "$KAYNAK_DIZIN" ]
@@ -22,7 +32,7 @@ yedek_al(){
         log_yaz "HATA: yedeklenecek dizin bulunamadı: $KAYNAK_DIZIN"
         return 1
     fi
-    mkdir -p "$YEDEKLER_DIZIN"
+    izin_kontrol || return 1
     tar -czf "$YEDEKLER_DIZIN/yedek_$(date +%F).tar.gz" "$KAYNAK_DIZIN" 2>> "$LOG_DOSYASI"
     if [ $? -eq 0 ]
     then
