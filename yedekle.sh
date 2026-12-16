@@ -10,9 +10,13 @@ then
 fi
 source "$AYAR"
 
+# Tarihli mesajı log dosyasına ekler
+
 log_yaz(){
   echo "$(date '+%F %T') - $1" >> "$LOG_DOSYASI"
 }
+
+# Yedek klasörüne yazma iznini kontrol eder
 
 izin_kontrol(){
     mkdir -p "$YEDEKLER_DIZIN" 2>/dev/null
@@ -24,6 +28,7 @@ izin_kontrol(){
     fi
 }
 
+# Kaynak dizinin tarihli tar.gz yedeğini alır
 
 yedek_al(){
     if [ ! -d "$KAYNAK_DIZIN" ]
@@ -44,7 +49,7 @@ yedek_al(){
     fi
 }
 
-
+# Saklanacak sayıdan fazla eski yedekleri siler
 
 eski_yedekleri_sil(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
@@ -57,7 +62,7 @@ eski_yedekleri_sil(){
     done
 }
 
-
+# Yedek seçtirip geri yükleme dizinine açar
 
 geri_yukle(){
     yedek_sec || return 1
@@ -65,12 +70,16 @@ geri_yukle(){
     echo "Yedek şuraya açıldı: $GERI_YUKLEME_DIZIN"
 }
 
+# Seçilen yedeğin içindeki dosyaları listeler
+
 icerik(){
     yedek_sec || return 1
     echo "Yedeğin içeriği: $SECILEN"
     tar -tzf "$SECILEN" | grep -v '/$' | sort
     log_yaz "Yedek içeriği listelendi: $SECILEN"
 }
+
+# Yedekleri numaralı listeler, geçerli numarayı seçtirir
 
 yedek_sec(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
@@ -95,6 +104,7 @@ yedek_sec(){
     SECILEN="${YEDEKLER[$((SECIM-1))]}"
 }
 
+# Verilen yedek dosyasını geri yükleme dizinine açar
 
 geri_yukle_dosya(){
     SECILEN="$1"
@@ -103,6 +113,7 @@ geri_yukle_dosya(){
     log_yaz "Geri yüklendi: $SECILEN"
 }
 
+# Yedekleri, boyutlarını ve disk durumunu gösterir
 
 rapor(){
 
@@ -122,6 +133,8 @@ df -h "$YEDEKLER_DIZIN"
 log_yaz "Rapor alındı"
 
 }
+
+# whiptail ile terminal menüsünü açar
 
 tui_menu(){
     while true
@@ -145,6 +158,8 @@ tui_menu(){
         read -p "Devam etmek için Enter'a basın "
     done
 }
+
+# zenity ile pencereli menüyü açar
 
 gui_menu(){
     while true
@@ -177,6 +192,8 @@ gui_menu(){
     done
 }
 
+# Raporu cron görevi olarak ekler
+
 cron_ekle(){
     BETIK="$(realpath "$0")"
     SATIR="$CRON_ZAMAN $BETIK --rapor >> $CRON_LOG 2>&1"
@@ -184,11 +201,15 @@ cron_ekle(){
     log_yaz "Cron görevi eklendi: $SATIR"
 }
 
+# Cron görevini kaldırır
+
 cron_kaldir(){
     BETIK="$(realpath "$0")"
     crontab -l 2>/dev/null | grep -v "$BETIK --rapor" | crontab -
     log_yaz "Cron görevi kaldırıldı"
 }
+
+# Kullanım bilgisini yazar
 
 kullanim(){
     echo "Kullanım: ./yedekle.sh [seçenek]"
@@ -202,6 +223,8 @@ kullanim(){
     echo "  --cron-ekle    raporu her gün otomatik üretecek cron görevini ekler"
     echo "  --cron-kaldir  bu cron görevini kaldırır"
 }
+
+# Gerekli programın kurulu olup olmadığını kontrol eder
 
 komut_var_mi(){
     if ! command -v "$1" > /dev/null 2>&1
