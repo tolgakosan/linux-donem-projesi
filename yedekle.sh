@@ -2,7 +2,13 @@
 #Yazar: Tolga Koşan
 #Amaç: Seçilen dizinlerin yedeğini alır, geri yükler ve rapor verir.
 
-source "$(dirname "$(realpath "$0")")/yedekle.conf"
+AYAR="$(dirname "$(realpath "$0")")/yedekle.conf"
+if [ ! -f "$AYAR" ]
+then
+    echo "Hata: ayar dosyası bulunamadı: $AYAR"
+    exit 1
+fi
+source "$AYAR"
 
 log_yaz(){
   echo "$(date '+%F %T') - $1" >> "$LOG_DOSYASI"
