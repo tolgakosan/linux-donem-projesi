@@ -49,6 +49,13 @@ geri_yukle(){
     echo "Yedek şuraya açıldı: $GERI_YUKLEME_DIZIN"
 }
 
+icerik(){
+    yedek_sec || return 1
+    echo "Yedeğin içeriği: $SECILEN"
+    tar -tzf "$SECILEN" | grep -v '/$' | sort
+    log_yaz "Yedek içeriği listelendi: $SECILEN"
+}
+
 yedek_sec(){
     YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
     if [ ! -e "${YEDEKLER[0]}" ]
@@ -171,6 +178,7 @@ kullanim(){
     echo "Kullanım: ./yedekle.sh [seçenek]"
     echo "  --yedekle      yedek alır ve eski yedekleri siler"
     echo "  --geri-yukle   seçilen yedeği geri yükler"
+    echo "  --icerik       seçilen yedeğin içindeki dosyaları listeler"
     echo "  --yardim       bu yardım metnini gösterir"
     echo "  --rapor        yedeklerin listesini, boyutunu ve disk durumunu gösterir"
     echo "  --tui          metin menüsünü açar"
@@ -186,6 +194,9 @@ case "$1" in
      --geri-yukle)
         geri_yukle
 	;;
+     --icerik)
+        icerik
+        ;;
      --yardim)
         kullanim
         ;;
