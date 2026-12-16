@@ -10,8 +10,22 @@ log_yaz(){
 
 
 yedek_al(){
-   tar -czf "$YEDEKLER_DIZIN/yedek_$(date +%F).tar.gz" "$KAYNAK_DIZIN"
-   log_yaz "Yedek alındı.."
+    if [ ! -d "$KAYNAK_DIZIN" ]
+    then
+        echo "Hata: yedeklenecek dizin bulunamadı: $KAYNAK_DIZIN"
+        log_yaz "HATA: yedeklenecek dizin bulunamadı: $KAYNAK_DIZIN"
+        return 1
+    fi
+    mkdir -p "$YEDEKLER_DIZIN"
+    tar -czf "$YEDEKLER_DIZIN/yedek_$(date +%F).tar.gz" "$KAYNAK_DIZIN" 2>> "$LOG_DOSYASI"
+    if [ $? -eq 0 ]
+    then
+        log_yaz "Yedek alındı.."
+    else
+        echo "Hata: yedek alınamadı"
+        log_yaz "HATA: yedek alınamadı"
+        return 1
+    fi
 }
 
 
@@ -84,7 +98,7 @@ tui_menu(){
         fi
         SECIM=$(cat "$GECICI_DOSYA")
         case "$SECIM" in
-            1) yedek_al; eski_yedekleri_sil ;;
+            1) yedek_al && eski_yedekleri_sil ;;
             2) geri_yukle ;;
             3) rapor ;;
             4) break ;;
@@ -103,9 +117,7 @@ gui_menu(){
         fi
         case "$SECIM" in
             "Yedek al")
-                yedek_al
-                eski_yedekleri_sil
-                zenity --info --text="Yedek alındı."
+                yedek_al && eski_yedekleri_sil && zenity --info --text="Yedek alındı."
                 ;;
 	    "Geri yükle")
                 YEDEKLER=("$YEDEKLER_DIZIN"/yedek_*.tar.gz)
@@ -142,8 +154,7 @@ cron_kaldir(){
 
 case "$1" in
      --yedekle)
-        yedek_al
-	eski_yedekleri_sil
+        yedek_al && eski_yedekleri_sil
 	;;
      --geri-yukle)
         geri_yukle
